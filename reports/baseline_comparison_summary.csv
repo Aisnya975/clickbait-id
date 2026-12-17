@@ -1,0 +1,7 @@
+Model,Split,Macro-P,Macro-R,Macro-F1,CM
+tfidf_logreg,VAL (CLICK-ID),0.769,0.7467,0.7519,"[[1134, 169], [355, 587]]"
+tfidf_logreg,TEST (CLICK-ID),0.7674,0.7358,0.7413,"[[1154, 149], [390, 552]]"
+tfidf_logreg,LOCAL TEST (Bengkulu),0.6873,0.6655,0.6754,"[[672, 38], [48, 30]]"
+tfidf_nb,VAL (CLICK-ID),0.7495,0.7327,0.7369,"[[1103, 200], [359, 583]]"
+tfidf_nb,TEST (CLICK-ID),0.7387,0.7178,0.722,"[[1107, 196], [390, 552]]"
+tfidf_nb,LOCAL TEST (Bengkulu),0.6755,0.6256,0.6445,"[[679, 31], [55, 23]]"

@@ -1,0 +1,10 @@
+Model,Split,Macro-P,Macro-R,Macro-F1,Detail / CM
+tfidf_logreg,VAL (CLICK-ID),0.7690,0.7467,0.7519,"[[1134, 169], [355, 587]]"
+tfidf_logreg,TEST (CLICK-ID),0.7674,0.7358,0.7413,"[[1154, 149], [390, 552]]"
+tfidf_logreg,LOCAL TEST (Bengkulu),0.6873,0.6655,0.6754,"[[672, 38], [48, 30]]"
+tfidf_nb,VAL (CLICK-ID),0.7495,0.7327,0.7369,"[[1103, 200], [359, 583]]"
+tfidf_nb,TEST (CLICK-ID),0.7387,0.7178,0.7220,"[[1107, 196], [390, 552]]"
+tfidf_nb,LOCAL TEST (Bengkulu),0.6755,0.6256,0.6445,"[[679, 31], [55, 23]]"
+"indobert-base-p1 (3 seeds: 42, 100, 2026)",VAL (CLICK-ID),0.8143 ± 0.0063,0.8071 ± 0.0047,0.8097 ± 0.0044,Mean ± Std (3 seeds)
+"indobert-base-p1 (3 seeds: 42, 100, 2026)",TEST (CLICK-ID),0.8221 ± 0.0095,0.8125 ± 0.0026,0.8157 ± 0.0038,Mean ± Std (3 seeds)
+"indobert-base-p1 (3 seeds: 42, 100, 2026)",LOCAL TEST (Bengkulu),0.6550 ± 0.0118,0.7669 ± 0.0303,0.6840 ± 0.0149,Mean ± Std (3 seeds)
