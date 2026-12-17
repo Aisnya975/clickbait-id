@@ -3,376 +3,774 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cek Clickbait Berita Lokal</title>
+  <title>SaringBerita.ID — Deteksi Pola Hoax & Clickbait</title>
   <style>
     :root {
-      --bg: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e5e7eb;
-      --accent: #4318ff;
-      --accent-soft: #f3f0ff;
-      --red-bg: #fef2f2;
-      --red-text: #dc2626;
-      --green-bg: #f0fdf4;
-      --green-text: #16a34a;
-      --amber-bg: #fffbeb;
-      --amber-text: #d97706;
+      --bg-dark: #14081e;
+      --bg-card: rgba(34, 15, 52, 0.78);
+      --bg-card-solid: #1f0d30;
+      --border: rgba(244, 114, 182, 0.24);
+      --border-hover: rgba(192, 132, 252, 0.65);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --pink: #f472b6;
+      --purple: #a855f7;
+      --blue: #38bdf8;
+      --alert-bg: rgba(239, 68, 68, 0.16);
+      --alert-border: rgba(248, 113, 113, 0.45);
+      --alert-text: #fca5a5;
+      --safe-bg: rgba(34, 197, 94, 0.15);
+      --safe-border: rgba(74, 222, 128, 0.45);
+      --safe-text: #86efac;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
       font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
-      background: var(--bg);
+      min-height: 100vh;
       color: var(--text);
+      background:
+        radial-gradient(circle at 15% 12%, rgba(56, 189, 248, 0.26), transparent 42%),
+        radial-gradient(circle at 85% 18%, rgba(236, 72, 153, 0.28), transparent 45%),
+        radial-gradient(circle at 50% 88%, rgba(168, 85, 247, 0.25), transparent 50%),
+        linear-gradient(160deg, #11061a 0%, #1d0b2c 52%, #12071c 100%);
       line-height: 1.6;
     }
-    .topbar {
+
+    .nav-wrap {
+      position: sticky;
+      top: 14px;
+      z-index: 30;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    .navbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 16px 6%;
-      border-bottom: 1px solid #f1f5f9;
-      position: sticky;
-      top: 0;
-      background: rgba(255,255,255,0.95);
-      backdrop-filter: blur(8px);
-      z-index: 10;
-    }
-    .brand { font-weight: 800; font-size: 1.1rem; color: var(--text); text-decoration: none; }
-    .brand span { color: var(--accent); }
-    .nav-links { display: flex; gap: 22px; font-size: 0.92rem; color: var(--muted); }
-    .nav-links a { color: inherit; text-decoration: none; font-weight: 500; }
-    .nav-links a:hover { color: var(--accent); }
-    .btn-primary {
-      background: var(--accent);
-      color: #fff;
-      border: none;
+      gap: 12px;
       padding: 10px 18px;
-      border-radius: 10px;
-      font-weight: 600;
-      font-size: 0.92rem;
-      cursor: pointer;
-    }
-    .btn-primary:hover { opacity: 0.92; }
-
-    .container { max-width: 1080px; margin: 0 auto; padding: 48px 20px 80px; }
-    .hero { text-align: center; max-width: 680px; margin: 0 auto 36px; }
-    .pill {
-      display: inline-block;
-      font-size: 0.72rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      font-weight: 700;
-      color: var(--muted);
+      border-radius: 999px;
+      background: rgba(24, 10, 38, 0.82);
       border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      font-size: 0.85rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      color: #fff;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .nav-btn:hover {
+      color: #fff;
+      border-color: var(--border);
+    }
+
+    .nav-btn.active {
+      color: #fff;
+      border-color: var(--border-hover);
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.28), rgba(244, 114, 182, 0.25));
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 36px 18px 80px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 22px;
+      align-items: center;
+      margin-bottom: 26px;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #f9a8d4;
+      background: rgba(244, 114, 182, 0.14);
+      border: 1px solid rgba(244, 114, 182, 0.35);
       padding: 5px 12px;
       border-radius: 999px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
-    .hero h1 { font-size: clamp(1.9rem, 4vw, 2.75rem); font-weight: 800; letter-spacing: -0.02em; margin-bottom: 10px; }
-    .hero h1 span { color: var(--accent); }
-    .hero p { color: var(--muted); font-size: 1rem; }
 
-    .panel {
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 26px;
-      margin-bottom: 28px;
-      background: #fff;
+    .hero h1 {
+      font-size: clamp(1.9rem, 4vw, 2.75rem);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      margin-bottom: 10px;
     }
-    .panel h2 { font-size: 1.25rem; margin-bottom: 4px; }
-    .panel .sub { color: var(--muted); font-size: 0.92rem; margin-bottom: 18px; }
 
-    .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
-    input[type="text"], select {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      font-size: 0.96rem;
-      outline: none;
+    .hero h1 span {
+      background: linear-gradient(90deg, #f472b6, #c084fc, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
-    input[type="text"] { flex: 1; min-width: 260px; }
-    input[type="text"]:focus, select:focus { border-color: var(--accent); }
 
-    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px; }
-    .chip-label { font-size: 0.82rem; color: var(--muted); margin-right: 4px; }
-    .chip {
-      border: 1px solid var(--border);
-      background: #fafafa;
-      color: var(--text);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      cursor: pointer;
+    .hero p {
+      color: var(--muted);
+      font-size: 0.95rem;
     }
-    .chip:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
 
-    .result-card {
-      margin-top: 18px;
-      border: 1px solid var(--border);
-      border-radius: 14px;
+    .showcase-card {
+      border-radius: 26px;
       padding: 20px;
+      background: linear-gradient(155deg, rgba(244, 114, 182, 0.2), rgba(56, 189, 248, 0.14), rgba(30, 12, 46, 0.9));
+      border: 1px solid var(--border);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    .showcase-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .mini-pill {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #f1f5f9;
+    }
+
+    .page-section {
       display: none;
     }
-    .result-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
-    .badge {
-      display: inline-block;
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 0.9rem;
+    .page-section.active {
+      display: block;
     }
-    .badge-cb { background: var(--red-bg); color: var(--red-text); }
-    .badge-inf { background: var(--green-bg); color: var(--green-text); }
-    .badge-mid { background: var(--amber-bg); color: var(--amber-text); }
 
-    .meter-wrap { margin: 12px 0 16px; }
-    .meter-track { width: 100%; height: 10px; background: #f1f5f9; border-radius: 999px; overflow: hidden; }
-    .meter-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
-    .meter-caption { display: flex; justify-content: space-between; font-size: 0.84rem; color: var(--muted); margin-top: 6px; }
-
-    .reason-list { padding-left: 18px; font-size: 0.92rem; color: var(--text); margin: 10px 0 12px; }
-    .word-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .word-tag { background: var(--accent-soft); color: var(--accent); padding: 3px 10px; border-radius: 8px; font-size: 0.82rem; font-weight: 600; }
-
-    .filter-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-    .filter-btn {
+    .panel {
+      background: var(--bg-card);
       border: 1px solid var(--border);
-      background: #fff;
-      padding: 7px 14px;
-      border-radius: 10px;
-      font-size: 0.86rem;
-      font-weight: 600;
+      border-radius: 24px;
+      padding: 24px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .mode-card {
+      background: rgba(20, 8, 30, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 16px;
       color: var(--muted);
+      text-align: left;
+      font-family: inherit;
       cursor: pointer;
+      transition: all 0.18s ease;
     }
-    .filter-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 
-    .toggle-btn {
-      background: none;
-      border: 1px solid var(--border);
-      padding: 8px 14px;
-      border-radius: 10px;
-      font-size: 0.86rem;
-      font-weight: 600;
-      color: var(--text);
-      cursor: pointer;
+    .mode-card strong {
+      display: block;
+      font-size: 0.95rem;
+      color: #fff;
+      margin-bottom: 2px;
+    }
+
+    .mode-card span {
+      font-size: 0.8rem;
+      display: block;
+    }
+
+    .mode-card:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-1px);
+    }
+
+    .mode-card.active {
+      border-color: var(--pink);
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.25), rgba(244, 114, 182, 0.2));
+      box-shadow: 0 0 0 1px rgba(244, 114, 182, 0.35);
+    }
+
+    .samples-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
       margin-bottom: 14px;
     }
-    .toggle-btn:hover { border-color: var(--accent); color: var(--accent); }
 
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #f1f5f9; }
-    th { color: var(--muted); font-weight: 600; }
-    .hidden { display: none; }
+    .samples-title {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .chip {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #f8fafc;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip:hover {
+      border-color: var(--pink);
+      background: rgba(244, 114, 182, 0.18);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 108px;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(14, 5, 22, 0.72);
+      color: #fff;
+      padding: 14px 16px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      resize: vertical;
+      margin-bottom: 14px;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: var(--pink);
+      box-shadow: 0 0 0 3px rgba(244, 114, 182, 0.2);
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    select {
+      flex: 1;
+      min-width: 220px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: #1b0a29;
+      color: #fff;
+      padding: 11px 16px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .btn-grad {
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      padding: 11px 22px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      font-family: inherit;
+      color: #fff;
+      background: linear-gradient(135deg, var(--purple), #ec4899);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .btn-grad:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 22px rgba(236, 72, 153, 0.35);
+    }
+
+    .btn-grad:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .result-panel {
+      margin-top: 20px;
+      border-radius: 20px;
+      padding: 18px 20px;
+      border: 1px solid var(--border);
+      background: rgba(16, 6, 26, 0.72);
+      display: none;
+    }
+    .result-panel.show { display: block; }
+    .result-panel.alert {
+      background: var(--alert-bg);
+      border-color: var(--alert-border);
+    }
+    .result-panel.safe {
+      background: var(--safe-bg);
+      border-color: var(--safe-border);
+    }
+
+    .result-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+    .badge.alert { background: rgba(239, 68, 68, 0.25); color: var(--alert-text); }
+    .badge.safe { background: rgba(34, 197, 94, 0.25); color: var(--safe-text); }
+
+    .score-text { font-weight: 700; font-size: 0.92rem; }
+
+    .meter-bg {
+      width: 100%;
+      height: 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .reasons {
+      padding-left: 18px;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+    .reasons li { margin-bottom: 4px; }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .info-card {
+      background: rgba(20, 8, 30, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+    }
+
+    .info-card h3 {
+      font-size: 1rem;
+      margin-bottom: 8px;
+      color: #f9a8d4;
+    }
+
+    .info-card p, .info-card li {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .info-card ul { padding-left: 18px; }
+
+    .footer-note {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 780px) {
+      .hero { grid-template-columns: 1fr; }
+      .mode-grid { grid-template-columns: 1fr; }
+      .navbar { border-radius: 20px; }
+    }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="#">Cek<span>Clickbait</span> Bengkulu</a>
-    <nav class="nav-links">
-      <a href="#uji">Cek Judul</a>
-      <a href="#evaluasi">Performa Sistem</a>
-      <a href="#kesalahan">Contoh Salah Tebak</a>
+  <div class="nav-wrap">
+    <nav class="navbar">
+      <a class="brand" href="#deteksi" data-tab="deteksi">
+        <span class="brand-badge">SB</span>
+        <span>SaringBerita.ID</span>
+      </a>
+      <div class="nav-links">
+        <button type="button" class="nav-btn active" data-tab="deteksi">Deteksi</button>
+        <button type="button" class="nav-btn" data-tab="panduan">Panduan & Pola</button>
+        <button type="button" class="nav-btn" data-tab="tentang">Tentang & Batasan</button>
+      </div>
     </nav>
-    <a href="#uji"><button class="btn-primary">Mulai Cek</button></a>
-  </header>
+  </div>
 
   <main class="container">
-    <section class="hero">
-      <div class="pill">Alat Bantu Literasi Berita</div>
-      <h1>Cek Judul <span>Clickbait</span> dengan Mudah.</h1>
-      <p>Tempelkan judul berita untuk melihat apakah judul tersebut cenderung informatif atau memancing klik, lengkap dengan penjelasan alasannya.</p>
-    </section>
-
-    <section id="uji" class="panel">
-      <h2>Cek Judul Berita</h2>
-      <p class="sub">Pilih contoh cepat di bawah atau ketik judul berita yang ingin diperiksa.</p>
-
-      <div class="chip-row">
-        <span class="chip-label">Contoh cepat:</span>
-        <button class="chip" onclick="useSample('Satreskrim Polres Bengkulu Utara Ungkap 13 Perkara Sepanjang November 2026, Ini Rinciannya')">Berita Daerah (Ini Rinciannya)</button>
-        <button class="chip" onclick="useSample('APBD Terbatas Bukan Penghalang! Bupati Arie Berhasil Datangkan 100 Unit Alsintan')">Berita Instansi (Tanda Seru)</button>
-        <button class="chip" onclick="useSample('Wajib Tahu! Ini Rahasia yang Bikin Banyak Orang Menyesal Baru Sadar')">Judul Memancing Klik</button>
+    <header class="hero">
+      <div>
+        <span class="hero-tag">Klasifikasi Teks • Umum & Bengkulu</span>
+        <h1>Saring Pola <span>Hoax & Clickbait</span></h1>
+        <p>Bantu kenali pola bahasa yang berindikasi menyesatkan atau memancing klik pada judul maupun teks berita lokal Bengkulu dan umum.</p>
       </div>
-
-      <div class="controls">
-        <input id="titleInput" type="text" placeholder="Ketik atau tempel judul berita di sini..." />
-        <select id="modelSelect">
-          {% for m in models_ui %}
-            <option value="{{ m.key }}">{{ m.label }}</option>
-          {% endfor %}
-        </select>
-        <button class="btn-primary" onclick="runPredict()">Periksa Judul</button>
-      </div>
-
-      <div id="resultCard" class="result-card">
-        <div class="result-head">
-          <span id="resultBadge" class="badge"></span>
-          <span id="resultConfText" style="font-size:0.88rem; color:var(--muted);"></span>
+      <div class="showcase-card">
+        <div style="font-weight:700; font-size:0.95rem;">Mode Pemeriksaan Aktif</div>
+        <p style="font-size:0.84rem; color:var(--muted); margin-top:4px;">Pilih mode analisis, gunakan contoh cepat, atau ketik teks sendiri untuk melihat skor indikasi.</p>
+        <div class="showcase-pills">
+          <span class="mini-pill">Pola Hoax vs Valid</span>
+          <span class="mini-pill">Clickbait vs Informatif</span>
+          <span class="mini-pill">Isu Bengkulu & Umum</span>
         </div>
-        <p id="resultSummary" style="font-size:0.96rem;"></p>
+      </div>
+    </header>
 
-        <div class="meter-wrap">
-          <div class="meter-track">
-            <div id="meterFill" class="meter-fill"></div>
+    <!-- Halaman / Tab 1: Deteksi -->
+    <section id="tab-deteksi" class="page-section active">
+      <div class="panel">
+        <div class="mode-grid">
+          <button type="button" class="mode-card active" id="modeHoax" data-task="hoax">
+            <strong>1. Cek Indikasi Pola Hoax</strong>
+            <span>Mendeteksi kemiripan pola teks hoax vs valid</span>
+          </button>
+          <button type="button" class="mode-card" id="modeClickbait" data-task="clickbait">
+            <strong>2. Cek Gaya Bahasa Clickbait</strong>
+            <span>Mendeteksi judul memancing klik vs informatif</span>
+          </button>
+        </div>
+
+        <div class="samples-bar">
+          <span class="samples-title">Contoh cepat:</span>
+          <button type="button" class="chip" data-sample="ayam bertelur berubah menjadi raksasan di tanggerang">Isu Hoax</button>
+          <button type="button" class="chip" data-sample="Wajib Tahu! Ini Rahasia yang Bikin Banyak Orang Menyesal">Judul Clickbait</button>
+          <button type="button" class="chip" data-sample="Pemkot Bengkulu Gelar Operasi Pasar Murah Menjelang Akhir Tahun">Berita Bengkulu</button>
+        </div>
+
+        <textarea id="textInput" placeholder="Ketik atau tempel judul/teks berita di sini..."></textarea>
+
+        <div class="controls-row">
+          <select id="algoSelect">
+            <option value="logreg">Logistic Regression (Utama)</option>
+            <option value="nb">Naive Bayes (Pembanding)</option>
+          </select>
+          <button type="button" class="btn-grad" id="submitBtn">Analisis Sekarang</button>
+        </div>
+
+        <div class="result-panel" id="resultPanel" aria-live="polite">
+          <div class="result-header">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+              <span class="badge" id="resultBadge"></span>
+              <span class="mini-pill" id="riskBadge"></span>
+            </div>
+            <span class="score-text" id="resultScore"></span>
           </div>
-          <div class="meter-caption">
-            <span>Informatif (0%)</span>
-            <span id="meterScore"></span>
-            <span>Clickbait (100%)</span>
+
+          <div class="meter-bg">
+            <div class="meter-fill" id="meterFill"></div>
+          </div>
+
+          <p id="resultSummary" style="font-size:0.93rem; font-weight:600; margin-bottom:10px;"></p>
+
+          <div id="termsBox" style="display:none; margin-bottom:12px;">
+            <div style="font-size:0.8rem; color:var(--muted); margin-bottom:6px; font-weight:600;">Kata / frasa dominan pada teks:</div>
+            <div id="termsList" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+          </div>
+
+          <div style="font-size:0.82rem; color:var(--muted); font-weight:600; margin-bottom:4px;">Rincian analisis:</div>
+          <ul class="reasons" id="reasonsList"></ul>
+
+          <div id="adviceBox" style="margin-top:12px; padding:10px 12px; border-radius:12px; background:rgba(255,255,255,0.06); font-size:0.84rem; color:var(--muted);"></div>
+        </div>
+
+        <p class="footer-note">
+          Catatan: Sistem bekerja sebagai penyaring awal berbasis pola bahasa pada data latih, bukan pemeriksa kebenaran fakta lapangan secara mutlak.
+        </p>
+      </div>
+    </section>
+
+    <!-- Halaman / Tab 2: Panduan & Pola -->
+    <section id="tab-panduan" class="page-section">
+      <div class="panel">
+        <h2 style="font-size:1.25rem; margin-bottom:14px;">Panduan Membaca Hasil & Pola Bahasa</h2>
+        <div class="info-grid">
+          <div class="info-card">
+            <h3>Pola Umum Clickbait</h3>
+            <ul>
+              <li>Frasa menggantung atau memancing rasa penasaran (seperti <em>"ini rinciannya"</em>, <em>"begini tanggapannya"</em>).</li>
+              <li>Ajakan berlebihan atau tanda seru beruntun.</li>
+              <li>Menahan informasi inti agar pembaca mengklik tautan.</li>
+            </ul>
+          </div>
+          <div class="info-card">
+            <h3>Indikasi Pola Hoax</h3>
+            <ul>
+              <li>Klaim sensasional, tidak lazim, atau memicu emosi kuat tanpa rujukan jelas.</li>
+              <li>Pola kalimat yang menyerupai narasi misinformasi pada data latih.</li>
+              <li>Tetap perlu dicek ke sumber resmi atau kanal klarifikasi tepercaya.</li>
+            </ul>
+          </div>
+          <div class="info-card">
+            <h3>Cara Memakai Skor</h3>
+            <p>Persentase skor menunjukkan tingkat kemiripan pola kata terhadap kelas target menurut model yang dipilih—bukan kepastian mutlak benar atau salah.</p>
           </div>
         </div>
+      </div>
+    </section>
 
-        <strong style="font-size:0.9rem;">Mengapa sistem menilai demikian?</strong>
-        <ul id="reasonList" class="reason-list"></ul>
-
-        <div id="wordsBlock" class="hidden">
-          <strong style="font-size:0.88rem; color:var(--muted);">Kata yang paling memengaruhi penilaian:</strong>
-          <div id="wordTags" class="word-tags"></div>
+    <!-- Halaman / Tab 3: Tentang & Batasan -->
+    <section id="tab-tentang" class="page-section">
+      <div class="panel">
+        <h2 style="font-size:1.25rem; margin-bottom:14px;">Tentang Sistem & Batasan Penggunaan</h2>
+        <div class="info-grid">
+          <div class="info-card">
+            <h3>Tujuan Prototipe</h3>
+            <p>Menyediakan alat bantu klasifikasi teks untuk menyaring indikasi pola hoax dan gaya bahasa clickbait pada teks umum maupun isu/berita Bengkulu.</p>
+          </div>
+          <div class="info-card">
+            <h3>Model & Pendekatan</h3>
+            <p>Memanfaatkan ekstraksi fitur TF-IDF dengan algoritma <strong>Logistic Regression</strong> dan <strong>Multinomial Naive Bayes</strong> untuk dua tugas klasifikasi.</p>
+          </div>
+          <div class="info-card">
+            <h3>Batasan Sistem</h3>
+            <p>Model membaca pola statistik teks dari data latih; kalimat sangat pendek, bahasa gaul baru, atau fakta lapangan terbaru tetap memerlukan verifikasi manusia.</p>
+          </div>
         </div>
-      </div>
-    </section>
-
-    <section id="evaluasi" class="panel">
-      <h2>Seberapa Akurat Sistem Ini?</h2>
-      <p class="sub">Secara umum, sistem lebih akurat pada berita nasional dibanding berita lokal Bengkulu karena perbedaan gaya bahasa daerah.</p>
-      <button class="toggle-btn" onclick="toggleSection('metricTable')">Tampilkan / Sembunyikan Tabel Lengkap</button>
-      <div id="metricTable" class="table-wrap hidden">
-        <table>
-          <thead>
-            <tr>
-              <th>Model</th>
-              <th>Data Uji</th>
-              <th>Ketepatan</th>
-              <th>Daya Tangkap</th>
-              <th>Skor Gabungan</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for r in comp_rows %}
-            <tr>
-              <td>{{ r.model }}</td>
-              <td>{{ r.split }}</td>
-              <td>{{ r.p }}</td>
-              <td>{{ r.r }}</td>
-              <td><strong>{{ r.f1 }}</strong></td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <section id="kesalahan" class="panel">
-      <h2>Contoh Judul Berita Bengkulu yang Pernah Salah Tebak</h2>
-      <p class="sub">Gunakan tombol filter di bawah untuk melihat jenis kesalahan yang sering terjadi pada berita lokal Bengkulu.</p>
-
-      <div class="filter-row">
-        <button class="filter-btn active" onclick="filterErrors('all', this)">Semua</button>
-        <button class="filter-btn" onclick="filterErrors('fn', this)">Terlewat (Seharusnya Clickbait)</button>
-        <button class="filter-btn" onclick="filterErrors('fp', this)">Terlalu Curiga (Seharusnya Informatif)</button>
-      </div>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Judul Berita</th>
-              <th>Keterangan</th>
-              <th>Skor Clickbait</th>
-            </tr>
-          </thead>
-          <tbody id="errBody">
-            {% for e in err_rows %}
-            <tr data-kind="{{ e.kind }}">
-              <td>{{ e.title }}</td>
-              <td>{{ e.label }}</td>
-              <td>{{ e.prob_pct }}</td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
       </div>
     </section>
   </main>
 
   <script>
-    function useSample(text) {
-      document.getElementById("titleInput").value = text;
-      runPredict();
-    }
+    let currentTask = "hoax";
 
-    function toggleSection(id) {
-      document.getElementById(id).classList.toggle("hidden");
-    }
+    const navBtns = document.querySelectorAll(".nav-btn");
+    const brandLink = document.querySelector(".brand");
+    const sections = {
+      deteksi: document.getElementById("tab-deteksi"),
+      panduan: document.getElementById("tab-panduan"),
+      tentang: document.getElementById("tab-tentang")
+    };
 
-    function filterErrors(kind, btn) {
-      document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      document.querySelectorAll("#errBody tr").forEach(row => {
-        row.style.display = (kind === "all" || row.dataset.kind === kind) ? "" : "none";
+    function switchTab(tabName) {
+      if (!sections[tabName]) return;
+      Object.entries(sections).forEach(([key, el]) => {
+        el.classList.toggle("active", key === tabName);
       });
+      navBtns.forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+      if (tabName === "deteksi") {
+        document.getElementById("textInput").focus();
+      }
     }
 
-    async function runPredict() {
-      const title = document.getElementById("titleInput").value.trim();
-      const model = document.getElementById("modelSelect").value;
-      const card = document.getElementById("resultCard");
-      if (!title) return;
+    navBtns.forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
 
-      const res = await fetch("/api/predict", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, model })
+    brandLink.addEventListener("click", (e) => {
+      e.preventDefault();
+      switchTab("deteksi");
+    });
+
+    const modeHoax = document.getElementById("modeHoax");
+    const modeClickbait = document.getElementById("modeClickbait");
+    const textInput = document.getElementById("textInput");
+    const algoSelect = document.getElementById("algoSelect");
+    const submitBtn = document.getElementById("submitBtn");
+    const resultPanel = document.getElementById("resultPanel");
+    const resultBadge = document.getElementById("resultBadge");
+    const riskBadge = document.getElementById("riskBadge");
+    const resultScore = document.getElementById("resultScore");
+    const meterFill = document.getElementById("meterFill");
+    const resultSummary = document.getElementById("resultSummary");
+    const termsBox = document.getElementById("termsBox");
+    const termsList = document.getElementById("termsList");
+    const reasonsList = document.getElementById("reasonsList");
+    const adviceBox = document.getElementById("adviceBox");
+
+    function setTask(task) {
+      currentTask = task;
+      modeHoax.classList.toggle("active", task === "hoax");
+      modeClickbait.classList.toggle("active", task === "clickbait");
+    }
+
+    modeHoax.addEventListener("click", () => setTask("hoax"));
+    modeClickbait.addEventListener("click", () => setTask("clickbait"));
+
+    document.querySelectorAll(".chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        textInput.value = chip.dataset.sample || "";
+        runPrediction();
       });
-      const data = await res.json();
-      if (data.error) {
-        alert(data.error);
+    });
+
+    submitBtn.addEventListener("click", runPrediction);
+
+    textInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        runPrediction();
+      }
+    });
+
+    function renderResult(kind, payload) {
+      const {
+        title = "",
+        riskLevel = "",
+        scoreText = "",
+        pct = 0,
+        summary = "",
+        topTerms = [],
+        reasons = [],
+        advice = ""
+      } = payload;
+
+      resultPanel.className = `result-panel show ${kind}`;
+      resultBadge.className = `badge ${kind}`;
+      resultBadge.textContent = title;
+
+      riskBadge.textContent = riskLevel ? `Tingkat Indikasi: ${riskLevel}` : "";
+      riskBadge.style.display = riskLevel ? "inline-block" : "none";
+      resultScore.textContent = scoreText;
+
+      const safePct = Math.max(0, Math.min(100, Number(pct) || 0));
+      meterFill.style.width = `${safePct}%`;
+      meterFill.style.background =
+        kind === "alert"
+          ? "linear-gradient(90deg, #f87171, #ec4899)"
+          : "linear-gradient(90deg, #4ade80, #38bdf8)";
+
+      resultSummary.textContent = summary;
+      resultSummary.style.display = summary ? "block" : "none";
+
+      if (Array.isArray(topTerms) && topTerms.length > 0) {
+        termsBox.style.display = "block";
+        termsList.innerHTML = "";
+        topTerms.forEach((t) => {
+          const span = document.createElement("span");
+          span.className = "mini-pill";
+          span.textContent = t;
+          termsList.appendChild(span);
+        });
+      } else {
+        termsBox.style.display = "none";
+        termsList.innerHTML = "";
+      }
+
+      reasonsList.innerHTML = "";
+      (reasons || []).forEach((item) => {
+        const li = document.createElement("li");
+        li.textContent = item;
+        reasonsList.appendChild(li);
+      });
+
+      adviceBox.textContent = advice ? `Saran: ${advice}` : "";
+      adviceBox.style.display = advice ? "block" : "none";
+    }
+
+    async function runPrediction() {
+      const text = textInput.value.trim();
+      if (!text) {
+        renderResult("alert", {
+          title: "Teks Masih Kosong",
+          reasons: ["Silakan ketik atau pilih contoh teks berita terlebih dahulu."]
+        });
         return;
       }
 
-      const badge = document.getElementById("resultBadge");
-      const fill = document.getElementById("meterFill");
-      if (data.label === 1) {
-        badge.className = data.prob_pct < 60 ? "badge badge-mid" : "badge badge-cb";
-        fill.style.background = data.prob_pct < 60 ? "#d97706" : "#dc2626";
-      } else {
-        badge.className = "badge badge-inf";
-        fill.style.background = "#16a34a";
-      }
-      badge.textContent = data.label_text;
-      document.getElementById("resultConfText").textContent = `Tingkat keyakinan: ${data.confidence_level} • ${data.model_label}`;
-      document.getElementById("resultSummary").textContent = data.summary;
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Memproses...";
 
-      fill.style.width = `${data.prob_pct}%`;
-      document.getElementById("meterScore").textContent = `Skor Clickbait: ${data.prob_pct}%`;
-
-      const list = document.getElementById("reasonList");
-      list.innerHTML = "";
-      (data.reasons || []).forEach(r => {
-        const li = document.createElement("li");
-        li.textContent = r;
-        list.appendChild(li);
-      });
-
-      const wordsBlock = document.getElementById("wordsBlock");
-      const wordTags = document.getElementById("wordTags");
-      wordTags.innerHTML = "";
-      if (data.top_words && data.top_words.length > 0) {
-        wordsBlock.classList.remove("hidden");
-        data.top_words.forEach(w => {
-          const span = document.createElement("span");
-          span.className = "word-tag";
-          span.textContent = w;
-          wordTags.appendChild(span);
+      try {
+        const res = await fetch("/api/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            text,
+            task: currentTask,
+            algo: algoSelect.value
+          })
         });
-      } else {
-        wordsBlock.classList.add("hidden");
-      }
+        const data = await res.json();
 
-      card.style.display = "block";
+        if (!res.ok || data.error) {
+          renderResult("alert", {
+            title: "Gagal Memproses",
+            reasons: [data.error || "Terjadi kendala saat menjalankan prediksi."]
+          });
+          return;
+        }
+
+        const isPositive = Number(data.label) === 1;
+        const pct = Number(data.prob_pct || 0);
+        renderResult(isPositive ? "alert" : "safe", {
+          title: data.label_text || (isPositive ? "Terindikasi" : "Wajar / Informatif"),
+          riskLevel: data.risk_level || "",
+          scoreText: `Skor indikasi: ${pct}%`,
+          pct,
+          summary: data.summary || "",
+          topTerms: data.top_terms || [],
+          reasons: data.reasons || [],
+          advice: data.advice || ""
+        });
+      } catch (err) {
+        renderResult("alert", {
+          title: "Koneksi Terputus",
+          reasons: ["Pastikan server Flask (python app/app.py) sedang berjalan."]
+        });
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Analisis Sekarang";
+      }
     }
   </script>
 </body>
