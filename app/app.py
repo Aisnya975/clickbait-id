@@ -2,6 +2,7 @@ from pathlib import Path
 import re
 import joblib
 from flask import Flask, jsonify, render_template, request
+import os
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 MODELS_DIR = BASE_DIR / "models"
@@ -202,5 +203,8 @@ def api_predict():
     return jsonify(result)
 
 
+
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5000, debug=True)
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port, debug=False)
+
