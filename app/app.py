@@ -6,6 +6,11 @@ from flask import Flask, jsonify, render_template, request
 BASE_DIR = Path(__file__).resolve().parent.parent
 MODELS_DIR = BASE_DIR / "models"
 
+THRESHOLDS = {
+    "hoax": 0.78,       # lebih ketat supaya berita valid tidak mudah kena vonis hoax
+    "clickbait": 0.55,
+}
+
 app = Flask(__name__, template_folder="templates")
 
 
@@ -16,8 +21,9 @@ def load_model_bundle(path: Path):
     if isinstance(art, dict):
         vec = art.get("vectorizer") or art.get("tfidf")
         clf = art.get("model") or art.get("classifier")
+        thr = art.get("threshold")
         if vec is not None and clf is not None:
-            return vec, clf
+            return vec, clf, thr
     return None
 
 
@@ -33,7 +39,19 @@ MODEL_REGISTRY = {
 }
 
 
-def extract_top_terms(vec, clf, text: str, pred: int, top_k: int = 5):
+def _unwrap_estimator(clf):
+    if hasattr(clf, "calibrated_classifiers_") and clf.calibrated_classifiers_:
+        first = clf.calibrated_classifiers_[0]
+        if hasattr(first, "estimator"):
+            return first.estimator
+        if hasattr(first, "base_estimator"):
+            return first.base_estimator
+    if hasattr(clf, "estimator"):
+        return clf.estimator
+    return clf
+
+
+def extract_top_terms(vec, clf, text: str, target_class: int, top_k: int = 5):
     try:
         feature_names = vec.get_feature_names_out()
         X_row = vec.transform([text])
@@ -41,18 +59,20 @@ def extract_top_terms(vec, clf, text: str, pred: int, top_k: int = 5):
         if len(nz_cols) == 0:
             return []
 
+        est = _unwrap_estimator(clf)
         scored = []
-        if hasattr(clf, "coef_"):
-            weights = clf.coef_[0]
+
+        if hasattr(est, "coef_"):
+            weights = est.coef_[0]
             for idx in nz_cols:
                 w = float(weights[idx]) * float(X_row[0, idx])
-                if (pred == 1 and w > 0) or (pred == 0 and w < 0):
+                if (target_class == 1 and w > 0) or (target_class == 0 and w < 0):
                     scored.append((abs(w), str(feature_names[idx])))
-        elif hasattr(clf, "feature_log_prob_") and clf.feature_log_prob_.shape[0] >= 2:
-            diff = clf.feature_log_prob_[1] - clf.feature_log_prob_[0]
+        elif hasattr(est, "feature_log_prob_") and est.feature_log_prob_.shape[0] >= 2:
+            diff = est.feature_log_prob_[1] - est.feature_log_prob_[0]
             for idx in nz_cols:
                 w = float(diff[idx]) * float(X_row[0, idx])
-                if (pred == 1 and w > 0) or (pred == 0 and w < 0):
+                if (target_class == 1 and w > 0) or (target_class == 0 and w < 0):
                     scored.append((abs(w), str(feature_names[idx])))
 
         scored.sort(key=lambda x: x[0], reverse=True)
@@ -67,68 +87,91 @@ def extract_top_terms(vec, clf, text: str, pred: int, top_k: int = 5):
         return []
 
 
+def normalize_text(text: str) -> str:
+    t = text.strip().lower()
+    t = re.sub(r"https?://\S+|www\.\S+", " ", t)
+    t = re.sub(r"[@#]\w+", " ", t)
+    t = re.sub(r"\s+", " ", t).strip()
+    return t
+
+
 def run_inference(task: str, algo: str, text: str):
     task_models = MODEL_REGISTRY.get(task, {})
     bundle = task_models.get(algo) or next((v for v in task_models.values() if v is not None), None)
     if bundle is None:
         return None, f"Model untuk mode '{task}' belum tersedia di folder models/."
 
-    vec, clf = bundle
-    clean_text = text.strip()
+    vec, clf, saved_thr = bundle
+    thr = float(saved_thr) if saved_thr is not None else THRESHOLDS.get(task, 0.55)
+    verify_low = 0.40
+    raw_text = text.strip()
+    clean_text = normalize_text(raw_text)
     X = vec.transform([clean_text])
-    pred = int(clf.predict(X)[0])
-    prob = float(clf.predict_proba(X)[0][1]) if hasattr(clf, "predict_proba") else float(pred)
+
+    if hasattr(clf, "predict_proba"):
+        proba = clf.predict_proba(X)[0]
+        prob = float(proba[1]) if len(proba) > 1 else float(proba[0])
+    else:
+        prob = float(clf.predict(X)[0])
+
     pct = round(prob * 100)
 
-    if pct >= 75:
-        risk_level = "Tinggi"
-    elif pct >= 45:
+    if prob >= thr:
+        label = 1
+        label_text = "Terindikasi Pola Hoax" if task == "hoax" else "Terindikasi Clickbait"
+        risk_level = "Tinggi" if pct >= 75 else "Sedang"
+    elif prob >= verify_low:
+        label = 2
+        label_text = "Perlu Verifikasi Lanjutan"
         risk_level = "Sedang"
     else:
+        label = 0
+        label_text = "Cenderung Valid / Wajar" if task == "hoax" else "Judul Informatif"
         risk_level = "Rendah"
 
     if task == "hoax":
-        label_text = "Terindikasi Pola Hoax" if pred == 1 else "Cenderung Valid / Wajar"
-        summary = (
-            "Teks menunjukkan kemiripan pola bahasa dengan data berindikasi hoax/misinformasi pada data latih."
-            if pred == 1
-            else "Teks cenderung menyerupai pola bahasa informasi yang lebih wajar/terverifikasi pada data latih."
-        )
+        if label == 1:
+            summary = "Teks menunjukkan kemiripan pola bahasa dengan data berindikasi hoax/misinformasi pada data latih."
+        elif label == 2:
+            summary = "Skor berada di zona ambang (perlu verifikasi); pola bahasa belum cukup kuat untuk disimpulkan."
+        else:
+            summary = "Teks cenderung menyerupai pola bahasa informasi yang lebih wajar/terverifikasi pada data latih."
         advice = "Periksa kembali ke sumber berita resmi, lembaga terkait, atau kanal klarifikasi fakta sebelum membagikan informasi."
     else:
-        label_text = "Terindikasi Clickbait" if pred == 1 else "Judul Informatif"
-        summary = (
-            "Judul memiliki pola bahasa yang cenderung memancing rasa penasaran atau klik berlebihan."
-            if pred == 1
-            else "Judul cenderung menyampaikan pokok informasi secara langsung dan lugas."
-        )
+        if label == 1:
+            summary = "Judul memiliki pola bahasa yang cenderung memancing rasa penasaran atau klik berlebihan."
+        elif label == 2:
+            summary = "Judul berada di zona ambang gaya bahasa; periksa isi artikel untuk memastikan kejelasannya."
+        else:
+            summary = "Judul cenderung menyampaikan pokok informasi secara langsung dan lugas."
         advice = "Baca isi berita secara utuh agar tidak menyimpulkan konteks hanya dari judul yang memancing klik."
 
     reasons = []
-    lower_t = clean_text.lower()
-    word_count = len(re.findall(r"\b\w+\b", clean_text))
+    word_count = len(re.findall(r"\b\w+\b", raw_text))
 
     if word_count < 5:
         reasons.append(f"Teks relatif singkat ({word_count} kata), sehingga konteks pola bahasa yang terbaca model terbatas.")
     else:
-        reasons.append(f"Teks terdiri dari {word_count} kata dan dianalisis menggunakan representasi n-gram TF-IDF.")
+        reasons.append(f"Teks terdiri dari {word_count} kata dan dianalisis menggunakan representasi n-gram TF-IDF (ambang: {round(thr * 100)}%).")
 
-    if "!" in clean_text or "?" in clean_text:
+    if "!" in raw_text or "?" in raw_text:
         reasons.append("Mengandung tanda seru (!) atau tanda tanya (?) yang sering memperkuat kesan dramatis atau memancing rasa ingin tahu.")
 
-    if any(k in lower_t for k in ["hoax", "bohong", "viral", "ternyata", "rahasia", "wajib tahu", "ini ", "begini ", "mengejutkan", "heboh"]):
+    if any(k in clean_text for k in ["hoax", "bohong", "viral", "ternyata", "rahasia", "wajib tahu", "ini ", "begini ", "mengejutkan", "heboh"]):
         reasons.append("Ditemukan kata atau frasa pemicu/klaim yang umum muncul pada teks sensasional maupun narasi menyesatkan.")
 
-    top_terms = extract_top_terms(vec, clf, clean_text, pred, top_k=5)
+    term_target = 1 if label == 1 else 0
+    top_terms = extract_top_terms(vec, clf, clean_text, term_target, top_k=5)
     if top_terms:
         reasons.append("Kata/frasa paling dominan memengaruhi keputusan model: " + ", ".join(f'"{t}"' for t in top_terms) + ".")
 
     return {
         "task": task,
         "algo": algo,
-        "label": pred,
+        "label": label,
         "label_text": label_text,
         "risk_level": risk_level,
+        "threshold_pct": round(thr * 100),
         "prob_pct": pct,
         "summary": summary,
         "top_terms": top_terms,
