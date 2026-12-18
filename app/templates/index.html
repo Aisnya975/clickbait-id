@@ -6,22 +6,22 @@
   <title>SaringBerita.ID — Deteksi Pola Hoax & Clickbait</title>
   <style>
     :root {
-      --bg-dark: #14081e;
-      --bg-card: rgba(34, 15, 52, 0.78);
-      --bg-card-solid: #1f0d30;
-      --border: rgba(244, 114, 182, 0.24);
-      --border-hover: rgba(192, 132, 252, 0.65);
-      --text: #f8fafc;
-      --muted: #cbd5e1;
-      --pink: #f472b6;
-      --purple: #a855f7;
-      --blue: #38bdf8;
-      --alert-bg: rgba(239, 68, 68, 0.16);
-      --alert-border: rgba(248, 113, 113, 0.45);
-      --alert-text: #fca5a5;
-      --safe-bg: rgba(34, 197, 94, 0.15);
-      --safe-border: rgba(74, 222, 128, 0.45);
-      --safe-text: #86efac;
+      --bg-dark: #07131f;
+      --bg-card: rgba(11, 27, 43, 0.82);
+      --bg-card-solid: #0d2136;
+      --border: rgba(56, 189, 248, 0.25);
+      --border-hover: rgba(52, 211, 153, 0.72);
+      --text: #f1f5f9;
+      --muted: #9fb3c8;
+      --cyan: #38bdf8;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --alert-bg: rgba(245, 158, 11, 0.16);
+      --alert-border: rgba(251, 191, 36, 0.48);
+      --alert-text: #fde68a;
+      --safe-bg: rgba(16, 185, 129, 0.16);
+      --safe-border: rgba(52, 211, 153, 0.48);
+      --safe-text: #6ee7b7;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -31,10 +31,10 @@
       min-height: 100vh;
       color: var(--text);
       background:
-        radial-gradient(circle at 15% 12%, rgba(56, 189, 248, 0.26), transparent 42%),
-        radial-gradient(circle at 85% 18%, rgba(236, 72, 153, 0.28), transparent 45%),
-        radial-gradient(circle at 50% 88%, rgba(168, 85, 247, 0.25), transparent 50%),
-        linear-gradient(160deg, #11061a 0%, #1d0b2c 52%, #12071c 100%);
+        radial-gradient(circle at 14% 12%, rgba(56, 189, 248, 0.24), transparent 42%),
+        radial-gradient(circle at 86% 18%, rgba(16, 185, 129, 0.20), transparent 45%),
+        radial-gradient(circle at 52% 90%, rgba(245, 158, 11, 0.14), transparent 52%),
+        linear-gradient(160deg, #050d17 0%, #09192b 52%, #06111e 100%);
       line-height: 1.6;
     }
 
@@ -54,10 +54,10 @@
       gap: 12px;
       padding: 10px 18px;
       border-radius: 999px;
-      background: rgba(24, 10, 38, 0.82);
+      background: rgba(7, 19, 31, 0.86);
       border: 1px solid var(--border);
       backdrop-filter: blur(12px);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
     }
 
     .brand {
@@ -79,8 +79,8 @@
       place-items: center;
       font-size: 0.85rem;
       font-weight: 800;
-      background: linear-gradient(135deg, var(--purple), var(--pink));
-      color: #fff;
+      background: linear-gradient(135deg, var(--cyan), var(--emerald));
+      color: #041019;
     }
 
     .nav-links {
@@ -109,9 +109,9 @@
     }
 
     .nav-btn.active {
-      color: #fff;
+      color: #e6fffa;
       border-color: var(--border-hover);
-      background: linear-gradient(135deg, rgba(168, 85, 247, 0.28), rgba(244, 114, 182, 0.25));
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(16, 185, 129, 0.24));
     }
 
     .container {
@@ -134,9 +134,9 @@
       font-weight: 700;
       letter-spacing: 0.06em;
       text-transform: uppercase;
-      color: #f9a8d4;
-      background: rgba(244, 114, 182, 0.14);
-      border: 1px solid rgba(244, 114, 182, 0.35);
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.35);
       padding: 5px 12px;
       border-radius: 999px;
       margin-bottom: 12px;
@@ -151,7 +151,7 @@
     }
 
     .hero h1 span {
-      background: linear-gradient(90deg, #f472b6, #c084fc, #38bdf8);
+      background: linear-gradient(90deg, #38bdf8, #34d399, #fbbf24);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
@@ -164,9 +164,9 @@
     .showcase-card {
       border-radius: 26px;
       padding: 20px;
-      background: linear-gradient(155deg, rgba(244, 114, 182, 0.2), rgba(56, 189, 248, 0.14), rgba(30, 12, 46, 0.9));
+      background: linear-gradient(155deg, rgba(56, 189, 248, 0.18), rgba(16, 185, 129, 0.14), rgba(8, 22, 38, 0.92));
       border: 1px solid var(--border);
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.42);
     }
 
     .showcase-pills {
@@ -181,9 +181,9 @@
       font-weight: 600;
       padding: 5px 11px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: #f1f5f9;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(125, 211, 252, 0.22);
+      color: #e2e8f0;
     }
 
     .page-section {
@@ -199,7 +199,7 @@
       border-radius: 24px;
       padding: 24px;
       backdrop-filter: blur(12px);
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.38);
     }
 
     .mode-grid {
@@ -210,7 +210,7 @@
     }
 
     .mode-card {
-      background: rgba(20, 8, 30, 0.65);
+      background: rgba(6, 17, 29, 0.72);
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 14px 16px;
@@ -239,9 +239,9 @@
     }
 
     .mode-card.active {
-      border-color: var(--pink);
-      background: linear-gradient(135deg, rgba(168, 85, 247, 0.25), rgba(244, 114, 182, 0.2));
-      box-shadow: 0 0 0 1px rgba(244, 114, 182, 0.35);
+      border-color: var(--emerald);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.20), rgba(16, 185, 129, 0.22));
+      box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.38);
     }
 
     .samples-bar {
@@ -259,9 +259,9 @@
     }
 
     .chip {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      color: #f8fafc;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(125, 211, 252, 0.2);
+      color: #f1f5f9;
       padding: 6px 13px;
       border-radius: 999px;
       font-size: 0.8rem;
@@ -271,16 +271,16 @@
     }
 
     .chip:hover {
-      border-color: var(--pink);
-      background: rgba(244, 114, 182, 0.18);
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.16);
     }
 
     textarea {
       width: 100%;
       min-height: 108px;
       border-radius: 18px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(14, 5, 22, 0.72);
+      border: 1px solid rgba(125, 211, 252, 0.22);
+      background: rgba(5, 13, 23, 0.78);
       color: #fff;
       padding: 14px 16px;
       font-size: 0.95rem;
@@ -291,8 +291,8 @@
     }
 
     textarea:focus {
-      border-color: var(--pink);
-      box-shadow: 0 0 0 3px rgba(244, 114, 182, 0.2);
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22);
     }
 
     .controls-row {
@@ -307,8 +307,8 @@
       flex: 1;
       min-width: 220px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      background: #1b0a29;
+      border: 1px solid rgba(125, 211, 252, 0.24);
+      background: #0b1d30;
       color: #fff;
       padding: 11px 16px;
       font-size: 0.9rem;
@@ -317,21 +317,21 @@
     }
 
     .btn-grad {
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(167, 243, 208, 0.35);
       border-radius: 999px;
       padding: 11px 22px;
       font-size: 0.92rem;
       font-weight: 700;
       font-family: inherit;
-      color: #fff;
-      background: linear-gradient(135deg, var(--purple), #ec4899);
+      color: #04131d;
+      background: linear-gradient(135deg, var(--emerald), var(--cyan));
       cursor: pointer;
       transition: all 0.18s ease;
     }
 
     .btn-grad:hover:not(:disabled) {
       transform: translateY(-1px);
-      box-shadow: 0 8px 22px rgba(236, 72, 153, 0.35);
+      box-shadow: 0 8px 22px rgba(16, 185, 129, 0.35);
     }
 
     .btn-grad:disabled {
@@ -344,7 +344,7 @@
       border-radius: 20px;
       padding: 18px 20px;
       border: 1px solid var(--border);
-      background: rgba(16, 6, 26, 0.72);
+      background: rgba(6, 16, 28, 0.78);
       display: none;
     }
     .result-panel.show { display: block; }
@@ -372,8 +372,8 @@
       font-size: 0.88rem;
       font-weight: 700;
     }
-    .badge.alert { background: rgba(239, 68, 68, 0.25); color: var(--alert-text); }
-    .badge.safe { background: rgba(34, 197, 94, 0.25); color: var(--safe-text); }
+    .badge.alert { background: rgba(245, 158, 11, 0.25); color: var(--alert-text); }
+    .badge.safe { background: rgba(16, 185, 129, 0.25); color: var(--safe-text); }
 
     .score-text { font-weight: 700; font-size: 0.92rem; }
 
@@ -407,7 +407,7 @@
     }
 
     .info-card {
-      background: rgba(20, 8, 30, 0.65);
+      background: rgba(6, 17, 29, 0.72);
       border: 1px solid var(--border);
       border-radius: 20px;
       padding: 18px;
@@ -416,7 +416,7 @@
     .info-card h3 {
       font-size: 1rem;
       margin-bottom: 8px;
-      color: #f9a8d4;
+      color: #6ee7b7;
     }
 
     .info-card p, .info-card li {
@@ -429,7 +429,7 @@
     .footer-note {
       margin-top: 18px;
       padding-top: 14px;
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      border-top: 1px solid rgba(125, 211, 252, 0.16);
       font-size: 0.8rem;
       color: var(--muted);
     }
@@ -686,8 +686,8 @@
       meterFill.style.width = `${safePct}%`;
       meterFill.style.background =
         kind === "alert"
-          ? "linear-gradient(90deg, #f87171, #ec4899)"
-          : "linear-gradient(90deg, #4ade80, #38bdf8)";
+          ? "linear-gradient(90deg, #f59e0b, #fbbf24)"
+          : "linear-gradient(90deg, #10b981, #38bdf8)";
 
       resultSummary.textContent = summary;
       resultSummary.style.display = summary ? "block" : "none";
