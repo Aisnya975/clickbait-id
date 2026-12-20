@@ -750,10 +750,18 @@
           return;
         }
 
-        const isPositive = Number(data.label) === 1;
+                const label = Number(data.label);
+        const kind = label === 1 ? "alert" : label === 2 ? "verify" : "safe";
         const pct = Number(data.prob_pct || 0);
-        renderResult(isPositive ? "alert" : "safe", {
-          title: data.label_text || (isPositive ? "Terindikasi" : "Wajar / Informatif"),
+        const fallbackTitle =
+          label === 1
+            ? "Terindikasi"
+            : label === 2
+              ? "Perlu Verifikasi Lanjutan"
+              : "Wajar / Informatif";
+
+        renderResult(kind, {
+          title: data.label_text || fallbackTitle,
           riskLevel: data.risk_level || "",
           scoreText: `Skor indikasi: ${pct}%`,
           pct,
@@ -762,6 +770,7 @@
           reasons: data.reasons || [],
           advice: data.advice || ""
         });
+
       } catch (err) {
         renderResult("alert", {
           title: "Koneksi Terputus",
